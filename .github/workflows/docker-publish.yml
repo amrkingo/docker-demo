@@ -1,0 +1,52 @@
+
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/python-demo:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/python-demo:1.0
+
+      - name: Pull Published Image
+        run: |
+          docker pull ${{ vars.DOCKERHUB_USERNAME }}/python-demo:latest
+
+      - name: Run Container and Show Output
+        run: |
+          docker run -d --name python-demo-test ${{ vars.DOCKERHUB_USERNAME }}/python-demo:latest
+
+          echo "Running Containers:"
+          docker ps --filter "name=python-demo-test"
+
+          echo "Application Output:"
+          sleep 12
+          docker logs python-demo-test
+
+          docker stop python-demo-test
+          docker rm python-demo-test
