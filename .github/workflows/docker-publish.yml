@@ -30,16 +30,16 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME }}/python-demo:latest
-            ${{ vars.DOCKERHUB_USERNAME }}/python-demo:1.0
+            ${{ vars.DOCKERHUB_USERNAME }}/python-demo2:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/python-demo2:1.0
 
       - name: Pull Published Image
         run: |
-          docker pull ${{ vars.DOCKERHUB_USERNAME }}/python-demo:latest
+          docker pull ${{ vars.DOCKERHUB_USERNAME }}/python-demo2:latest
 
       - name: Run Container and Show Output
         run: |
-          docker run -d --name python-demo-test ${{ vars.DOCKERHUB_USERNAME }}/python-demo:latest
+          docker run -d --name python-demo-test ${{ vars.DOCKERHUB_USERNAME }}/python-demo2:latest
 
           echo "Running Containers:"
           docker ps --filter "name=python-demo-test"
